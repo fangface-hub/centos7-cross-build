@@ -147,7 +147,7 @@ objdump -T ./app | grep -oE 'GLIBC(XX)?_[0-9.]+' | sort -uV   # GLIBC_2.17 以�
 
 ## VS Code Dev Container
 
-VS Code で開き「Reopen in Container」（Dev Containers 拡張）を実行すると、`Dockerfile` からツールチェーン入りコンテナが生成されます（初回はビルドに時間がかかります）。リポジトリは `/work` にマウントされ、`make -C samples check` を実行できます。
+VS Code で開き「Reopen in Container」（Dev Containers 拡張）を実行すると、`Dockerfile` からツールチェーン入りコンテナが生成されます（初回はビルドに時間がかかります）。リポジトリは `/work` にマウントされ、`make -C samples check` を実行できます。コンテナ内では `TOOLCHAIN=/opt/x86_64-centos7-linux-gnu` が設定済みで、`Ctrl+Shift+B` で `samples` をビルド（`.vscode/tasks.json`）、IntelliSense はクロスコンパイラを参照します（`.vscode/c_cpp_properties.json`）。
 
 ### オフラインの Dev Container
 

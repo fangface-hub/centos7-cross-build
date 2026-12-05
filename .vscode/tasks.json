@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build samples",
+      "type": "shell",
+      "command": "make -C samples",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "check samples (glibc symbols)",
+      "type": "shell",
+      "command": "make -C samples check",
+      "group": "test",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "clean samples",
+      "type": "shell",
+      "command": "make -C samples clean",
+      "problemMatcher": []
+    }
+  ]
+}

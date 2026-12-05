@@ -1,0 +1,12 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "centos7-cross",
+      "compilerPath": "/opt/x86_64-centos7-linux-gnu/bin/x86_64-centos7-linux-gnu-g++",
+      "compilerArgs": ["--sysroot=/opt/x86_64-centos7-linux-gnu/x86_64-centos7-linux-gnu/sysroot"],
+      "cppStandard": "gnu++14",
+      "intelliSenseMode": "linux-gcc-x64"
+    }
+  ]
+}
