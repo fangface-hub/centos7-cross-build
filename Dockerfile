@@ -20,8 +20,10 @@ RUN set -eux; \
 WORKDIR /build
 
 RUN set -eux; \
-    curl -fsSL "http://crosstool-ng.org/download/crosstool-ng/crosstool-ng-${CROSSTOOL_NG_VERSION}.tar.xz" \
-      | tar xJ; \
+    ct_tar="crosstool-ng-${CROSSTOOL_NG_VERSION}.tar.xz"; \
+    curl -fsSL --connect-timeout 20 "http://crosstool-ng.org/download/crosstool-ng/${ct_tar}" -o "${ct_tar}" \
+      || curl -fsSL "https://github.com/crosstool-ng/crosstool-ng/releases/download/crosstool-ng-${CROSSTOOL_NG_VERSION}/${ct_tar}" -o "${ct_tar}"; \
+    tar xJf "${ct_tar}"; rm -f "${ct_tar}"; \
     cd "crosstool-ng-${CROSSTOOL_NG_VERSION}"; \
     ./configure --prefix=/usr/local; \
     make -j"$(nproc)"; \
