@@ -1,0 +1,12 @@
+{
+  "name": "centos7-cross-build (offline)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "../..",
+    "args": {
+      "VSCODE_COMMIT": "${localEnv:VSCODE_COMMIT}"
+    }
+  },
+  "workspaceFolder": "/work",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/work,type=bind"
+}
