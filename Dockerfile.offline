@@ -1,0 +1,47 @@
+FROM scratch
+
+ADD offline-assets/rootfs.tar /
+ENV TOOLCHAIN_PREFIX=/opt/x86_64-centos7-linux-gnu
+ENV PATH=${TOOLCHAIN_PREFIX}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+COPY crosstool-ng.config /build/crosstool-ng.config
+WORKDIR /build
+
+RUN set -eux; \
+    sed -i 's/\r$//' /build/crosstool-ng.config; \
+    if ! cmp -s /build/offline-prepared.config /build/crosstool-ng.config; then \
+      echo 'Configuration changed; rerun prepare-offline.ps1 online.' >&2; \
+      exit 1; \
+    fi; \
+    mkdir -p /build/ct-ng-work; \
+    cd /build/ct-ng-work; \
+    cp /build/crosstool-ng.config defconfig; \
+    printf '\nCT_FORBID_DOWNLOAD=y\n' >> defconfig; \
+    DEFCONFIG=defconfig ct-ng defconfig; \
+    test "$(ct-ng show-tuple)" = x86_64-centos7-linux-gnu; \
+    for setting in \
+      'CT_FORBID_DOWNLOAD=y' \
+      'CT_ALLOW_BUILD_AS_ROOT_SURE=y' \
+      'CT_KERNEL_LINUX=y' \
+      'CT_LINUX_V_3_10=y' \
+      'CT_BINUTILS_V_2_26=y' \
+      'CT_LIBC_GLIBC=y' \
+      'CT_GLIBC_V_2_17=y' \
+      'CT_ZLIB_VERSION="1.2.12"' \
+      'CT_GCC_V_4_9=y' \
+      'CT_CC_LANG_CXX=y'; do \
+        grep -Fx "$setting" .config; \
+    done; \
+    if ct-ng build; then :; else \
+      status=$?; \
+      if [ -f build.log ]; then tail -n 100 build.log; fi; \
+      exit "$status"; \
+    fi; \
+    x86_64-centos7-linux-gnu-gcc --version; \
+    x86_64-centos7-linux-gnu-g++ --version; \
+    x86_64-centos7-linux-gnu-gcc -print-sysroot; \
+    cd /; \
+    rm -rf /build/ct-ng-work /root/src; \
+    rm -f /build/offline-prepared.config
+
+WORKDIR /work

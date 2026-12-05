@@ -1,0 +1,6 @@
+out/*
+!out/.gitkeep
+rpms/*
+!rpms/.gitkeep
+samples/hello
+offline-assets/
