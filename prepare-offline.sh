@@ -14,7 +14,11 @@ dnf clean all
 
 mkdir -p /build /root/src
 cd /build
-curl -fsSL "http://crosstool-ng.org/download/crosstool-ng/crosstool-ng-1.25.0.tar.xz" | tar xJ
+ct_tar=crosstool-ng-1.25.0.tar.xz
+curl -fsSL --connect-timeout 20 "http://crosstool-ng.org/download/crosstool-ng/${ct_tar}" -o "${ct_tar}" \
+  || curl -fsSL "https://github.com/crosstool-ng/crosstool-ng/releases/download/crosstool-ng-1.25.0/${ct_tar}" -o "${ct_tar}"
+tar xJf "${ct_tar}"
+rm -f "${ct_tar}"
 cd crosstool-ng-1.25.0
 ./configure --prefix=/usr/local
 make -j"$(nproc)"
