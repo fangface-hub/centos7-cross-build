@@ -11,6 +11,8 @@ Rocky Linux 8 上で、CentOS 7 (glibc 2.17) 向け x86_64 クロスコンパイ
 ├── build.sh              # イメージビルド + out/toolchain へ取り出し
 ├── prepare-offline.ps1   # Windows + Podman のオンライン資材準備
 ├── prepare-offline.sh    # 資材準備コンテナで実行するスクリプト
+├── prepare-vscode-server.sh # VS Code Server/VSIX のオンライン取得
+├── .devcontainer/        # VS Code Dev Container 設定（online/offline）
 ├── offline-assets/       # ダウンロード済み資材（生成時）
 ├── samples/              # 動作確認用 C++ サンプルと Makefile
 ├── rpms/                 # CentOS 7 の RPM（任意）
@@ -142,6 +144,18 @@ objdump -T ./app | grep -oE 'GLIBC(XX)?_[0-9.]+' | sort -uV   # GLIBC_2.17 以�
   crosstool-NG のビルド失敗時は詳細ログの末尾を表示します。
 - C++ は CentOS 7 の libstdc++ に無い `GLIBCXX_*` を要求しないよう、`-static-libstdc++` を使うか ABI 互換構成にします。
 - CentOS 7 の RPM をホストに展開しないでください。
+
+## VS Code Dev Container
+
+VS Code で開き「Reopen in Container」（Dev Containers 拡張）を実行すると、`Dockerfile` からツールチェーン入りコンテナが生成されます（初回はビルドに時間がかかります）。リポジトリは `/work` にマウントされ、`make -C samples check` を実行できます。コンテナ内では `TOOLCHAIN=/opt/x86_64-centos7-linux-gnu` が設定済みで、`Ctrl+Shift+B` で `samples` をビルド（`.vscode/tasks.json`）、IntelliSense はクロスコンパイラを参照します（`.vscode/c_cpp_properties.json`）。
+
+### オフラインの Dev Container
+
+1. オンライン環境で `./prepare-offline.ps1` と `./prepare-vscode-server.sh` を実行し、`offline-assets/` を準備する。
+2. オフライン環境でツールチェーンイメージを作成する: `podman build --layers=false -t centos7-cross-toolchain:local -f Dockerfile.offline .`
+3. 環境変数 `VSCODE_COMMIT`（クライアント VS Code のコミットID。`code --version` の2行目）を設定して VS Code を起動し、`.devcontainer/offline/devcontainer.json` のコンテナで開く（「Reopen in Container」で構成を選択）。
+
+VS Code Server のコミットIDは、クライアントの VS Code と一致している必要があります。拡張機能の `.vsix` が不要な場合も `offline-assets/vsix/` ディレクトリは必要です。
 
 ## 参考
 
